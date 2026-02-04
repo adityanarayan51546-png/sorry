@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise For You | Kejutan Untukmu</title>
+    <!-- Importing cute fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            color: #FFC0CB; /* Pink */
+            position: relative;
+        }
+
+        /* Screens Container */
+        .screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s ease;
+            background: black;
+            padding: 20px;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+            display: none !important;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            color: #ff69b4; /* Hot Pink */
+            text-shadow: 0 0 15px #ff1493;
+            text-align: center;
+            line-height: 1.4;
+            transition: all 0.3s ease;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #ffb6c1;
+            margin-bottom: 25px;
+            text-align: center;
+            opacity: 0.8;
+            display: block;
+        }
+
+        /* GIF Image Styles */
+        .cat-img {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.3);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .cat-img:hover {
+            transform: scale(1.05);
+        }
+
+        /* --- REALISTIC CSS GIFT BOX --- */
+        .gift-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            /* Bounce animation */
+            animation: bounceBox 2s infinite;
+            transform-style: preserve-3d;
+        }
+
+        /* The Box Body */
+        .gift-box-body {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 85%;
+            background: linear-gradient(to bottom right, #ff1493, #db7093);
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(255, 20, 147, 0.5);
+            z-index: 1;
+        }
+
+        /* Vertical Ribbon on Body */
+        .gift-box-body::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+            width: 25px;
+            height: 100%;
+            background: #fff;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+        
+        /* Horizontal Ribbon on Body */
+        .gift-box-body::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 25px;
+            background: #fff;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        /* The Lid */
+        .gift-box-lid {
+            position: absolute;
+            top: -10px;
+            left: -5%;
+            width: 110%;
+            height: 25%;
+            background: #ff69b4; /* Lighter pink */
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 2;
+            transition: transform 0.6s cubic-bezier(0.6, -0.28, 0.735, 0.045), opacity 0.4s;
+        }
+
+        /* Vertical Ribbon on Lid */
+        .gift-box-lid::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+            width: 25px;
+            height: 100%;
+            background: #fff;
+        }
+
+        /* The Bow (Knot) on top */
+        .gift-bow {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 40px;
+            z-index: 3;
+            transition: transform 0.6s ease;
+        }
+        .gift-bow::before, .gift-bow::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 5px solid #fff;
+            border-radius: 50% 50% 0 50%;
+            top: 10px;
+        }
+        .gift-bow::before {
+            left: 0;
+            transform: rotate(45deg);
+        }
+        .gift-bow::after {
+            right: 0;
+            transform: rotate(-45deg); /* Mirror */
+        }
+
+        /* Open State (Classes triggered by JS) */
+        .gift-container.open .gift-box-lid {
+            transform: translateY(-120px) rotate(-15deg);
+            opacity: 0;
+        }
+        .gift-container.open .gift-bow {
+            transform: translateX(-50%) translateY(-120px) rotate(-15deg);
+            opacity: 0;
+        }
+        
+        /* Light glow inside when opening */
+        .gift-glow {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, #fff 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            z-index: 0;
+            transition: width 0.5s, height 0.5s;
+        }
+        .gift-container.open .gift-glow {
+            width: 300px;
+            height: 300px;
+        }
+
+        @keyframes bounceBox {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-15px); }
+            60% { transform: translateY(-7px); }
+        }
+
+        .click-hint {
+            margin-top: 40px;
+            font-size: 1.2rem;
+            color: #fff;
+            animation: fadeInOut 2s infinite;
+        }
+        
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 35px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: bold;
+            transition: all 0.2s;
+            margin: 10px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            white-space: nowrap;
+        }
+
+        .btn-yes {
+            background: #ff1493; /* Deep Pink */
+            color: white;
+            box-shadow: 0 0 15px #ff1493;
+            z-index: 10;
+        }
+
+        .btn-yes:active {
+            transform: scale(0.95);
+        }
+
+        .btn-no {
+            background: #ffffff;
+            color: #ff1493;
+            z-index: 10;
+            transition: top 0.3s ease, left 0.3s ease; /* Smooth movement */
+        }
+
+        .buttons-container {
+            position: relative;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 80px; /* Fixed height for button movement area */
+        }
+
+        /* Floating Animation Elements */
+        .floating-message {
+            position: absolute;
+            color: #FFC0CB;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp linear forwards;
+            text-shadow: 0 0 8px #ff69b4;
+            white-space: nowrap;
+            z-index: 5;
+        }
+
+        .heart {
+            color: #ff1493;
+            position: absolute;
+            animation: floatUp linear forwards;
+            opacity: 0.6;
+            z-index: 4;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) scale(0.5); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        /* Final Success Message Centered */
+        #successMessage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 100%;
+            z-index: 20;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.6rem; }
+            .cat-img { width: 160px; height: 160px; }
+            .btn { padding: 12px 25px; font-size: 1rem; }
+            .buttons-container { flex-direction: column; height: 140px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Audio File -->
+    <audio id="bgMusic" src="assets/AUDIO.mpeg" loop></audio>
+
+    <!-- SCREEN 1: Gift Box (Surprise) -->
+    <div id="startScreen" class="screen">
+        <!-- Realistic CSS Gift Box -->
+        <div class="gift-container" onclick="startExperience()">
+            <div class="gift-glow"></div>
+            <div class="gift-box-lid">
+                <div class="gift-bow"></div>
+            </div>
+            <div class="gift-box-body"></div>
+        </div>
+
+        <h1>For Zift...<br><span class="subtitle">Untukmu, Zift...</span></h1>
+        <p class="click-hint">(Tap to Open / Klik untuk Buka)</p>
+    </div>
+
+    <!-- SCREEN 2: The Question -->
+    <div id="questionScreen" class="screen hidden">
+        <!-- Sad Cat GIF -->
+        <img id="mainImage" src="https://media.giphy.com/media/l2JhrhAtnJReQDtz2/giphy.gif" alt="Sad Cat" class="cat-img">
+        
+        <h1 id="questionText">Do you forgive me, Zift?<br><span class="subtitle">Maukah kamu memaafkanku, Zift?</span></h1>
+        
+        <div class="buttons-container">
+            <button class="btn btn-yes" onclick="finishForgiveness()">Yes, of course! <br> (Ya, tentu!)</button>
+            <button class="btn btn-no" id="btnNo">No <br> (Gak)</button>
+        </div>
+    </div>
+
+    <!-- Container for animation -->
+    <div id="container"></div>
+
+    <!-- Final Success Message (Hidden initially) -->
+    <div id="successMessage" class="hidden">
+        <img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" alt="Happy Cat" class="cat-img" style="width: 250px; height: 250px;">
+        <h1>I Love You, Zift! <br> Aku Sayang Kamu, Zift! ❤</h1>
+    </div>
+
+    <script>
+        const audio = document.getElementById('bgMusic');
+        const startScreen = document.getElementById('startScreen');
+        const questionScreen = document.getElementById('questionScreen');
+        const successMessage = document.getElementById('successMessage');
+        const btnNo = document.getElementById('btnNo');
+        const container = document.getElementById('container');
+        const mainImage = document.getElementById('mainImage');
+        const questionText = document.getElementById('questionText');
+        const giftContainer = document.querySelector('.gift-container');
+
+        // Phrases in English & Indonesian
+        const messages = [
+            "I'm Sorry Zift 💔", "Maafkan Aku",
+            "I Love You", "Aku Sayang Kamu",
+            "Please...", "Tolong...",
+            "Don't be mad", "Jangan marah ya",
+            "You are my everything", "Kamu segalanya",
+            "Miss You Zift", "Kangen Kamu",
+            "Forgive me?", "Maafin ya?",
+            "❤", "💕", "💖", "🐱"
+        ];
+        
+        const colors = ["#FFC0CB", "#FF69B4", "#FF1493", "#E6E6FA", "#FFF0F5"];
+
+        // 1. Start Experience (Open Gift)
+        function startExperience() {
+            // Play Audio
+            audio.play().catch(e => console.log("Audio play failed"));
+            
+            // Add 'open' class to trigger CSS animation
+            giftContainer.classList.add('open');
+            giftContainer.style.animation = "none"; // Stop bouncing
+
+            // Wait for animation to finish then switch screens
+            setTimeout(() => {
+                startScreen.classList.add('hidden');
+                
+                // Show question screen with fade in
+                questionScreen.classList.remove('hidden');
+                // Trigger confetti burst
+                launchCelebration(5); 
+            }, 800); // 0.8s matches the CSS transition time
+            
+            enterFullscreen();
+        }
+
+        // 2. "No" Button Escape Logic with Sad Reaction
+        function moveButton() {
+            mainImage.src = "https://media.giphy.com/media/26ufcVAp3AiJJsrIs/giphy.gif"; // Crying cat
+            questionText.innerHTML = "Why are you doing this, Zift? 😭<br><span class='subtitle'>Kenapa kamu tega, Zift? 😭</span>";
+
+            const x = Math.random() * (window.innerWidth - btnNo.offsetWidth - 40) + 20;
+            const y = Math.random() * (window.innerHeight - btnNo.offsetHeight - 40) + 20;
+            
+            btnNo.style.position = 'fixed'; 
+            btnNo.style.left = `${x}px`;
+            btnNo.style.top = `${y}px`;
+        }
+
+        btnNo.addEventListener('mouseover', moveButton);
+        btnNo.addEventListener('touchstart', (e) => {
+            e.preventDefault(); 
+            moveButton();
+        });
+        btnNo.addEventListener('click', (e) => {
+            e.preventDefault();
+            moveButton();
+        });
+
+        // 3. Success Logic ("Yes" Button)
+        function finishForgiveness() {
+            questionScreen.classList.add('hidden');
+            setTimeout(() => {
+                questionScreen.style.display = 'none';
+            }, 500);
+
+            successMessage.classList.remove('hidden');
+            launchCelebration(100); 
+        }
+
+        // 4. Animation System
+        function launchCelebration(count = 30) {
+            for(let i=0; i<count; i++) {
+                setTimeout(createFloatingElement, i * 100);
+            }
+            if(count > 10) {
+                setInterval(createFloatingElement, 300);
+            }
+        }
+
+        function createFloatingElement() {
+            const el = document.createElement('div');
+            const isText = Math.random() > 0.4; 
+
+            if (isText) {
+                el.className = 'floating-message';
+                el.textContent = messages[Math.floor(Math.random() * messages.length)];
+                el.style.color = colors[Math.floor(Math.random() * colors.length)];
+                
+                const size = Math.floor(Math.random() * 20 + 16);
+                el.style.fontSize = `${size}px`;
+                
+                if(el.textContent.includes("Sorry") || el.textContent.includes("Maaf")) {
+                    el.style.fontSize = `${size + 10}px`;
+                    el.style.zIndex = "100";
+                    el.style.textShadow = "0 0 10px white";
+                }
+            } else {
+                el.className = 'heart';
+                el.innerHTML = '&#10084;';
+                el.style.fontSize = `${Math.random() * 30 + 10}px`;
+            }
+
+            el.style.left = Math.random() * 90 + 'vw';
+            el.style.animationDuration = `${Math.random() * 4 + 4}s`;
+
+            container.appendChild(el);
+
+            setTimeout(() => el.remove(), 8000);
+        }
+
+        function enterFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen().catch(err => {});
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            }
+        }
+    </script>
+</body>
+</html>
